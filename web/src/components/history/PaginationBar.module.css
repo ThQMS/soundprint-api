@@ -1,0 +1,24 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.info {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.pages {
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  gap: 0.4rem;
+}

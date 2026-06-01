@@ -1,0 +1,42 @@
+:root {
+  --bg-primary:    #0f0f0f;
+  --bg-secondary:  #1a1a1a;
+  --bg-tertiary:   #242424;
+  --bg-card:       #1e1e1e;
+  --border:        rgba(255,255,255,0.08);
+  --border-hover:  rgba(255,255,255,0.15);
+
+  --accent:        #7c6ff7;
+  --accent-hover:  #9088f9;
+  --accent-dim:    rgba(124,111,247,0.12);
+
+  /* semantic dim backgrounds (color @ ~12% opacity) */
+  --success-dim:   rgba(52, 211, 153, 0.12);
+  --warning-dim:   rgba(251, 191, 36,  0.12);
+  --error-dim:     rgba(248, 113, 113, 0.12);
+  --info-dim:      rgba(96, 165, 250,  0.12);
+
+  /* white for text on colored surfaces */
+  --color-white:   #fff;
+
+  --success:       #34d399;
+  --warning:       #fbbf24;
+  --error:         #f87171;
+  --info:          #60a5fa;
+
+  --text-primary:  #f0f0f0;
+  --text-secondary:#8a8a8a;
+  --text-muted:    #555;
+
+  --font-sans:     'Inter', system-ui, sans-serif;
+  --font-mono:     'JetBrains Mono', monospace;
+
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-full:9999px;
+
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 350ms ease;
+}

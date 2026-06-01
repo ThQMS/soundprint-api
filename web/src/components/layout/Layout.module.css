@@ -1,0 +1,35 @@
+.root {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  padding-top: 48px;
+}
+
+.banner {
+  position: sticky;
+  top: 56px;
+  z-index: 99;
+  padding: 0.45rem 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.bannerDegraded {
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  border-bottom: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+}
+
+.bannerOffline {
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+  color: var(--error);
+  border-bottom: 1px solid color-mix(in srgb, var(--error) 25%, transparent);
+}

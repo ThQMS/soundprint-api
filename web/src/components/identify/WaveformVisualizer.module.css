@@ -1,0 +1,20 @@
+.wrapper {
+  width: 100%;
+}
+
+.bar {
+  fill: var(--accent);
+}
+
+.idle {
+  opacity: 0.4;
+}
+
+.animating {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 1;   }
+}

@@ -1,0 +1,130 @@
+.zone {
+  border: 2px dashed var(--accent-dim);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-base);
+}
+
+/* states */
+
+.dragging {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  transform: scale(1.02);
+}
+
+.selected,
+.uploading {
+  border-style: solid;
+  border-color: var(--border);
+  cursor: default;
+  padding: 1.5rem 1.75rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+.error {
+  border-style: dashed;
+  border-color: var(--error);
+  cursor: default;
+}
+
+/* icons */
+
+.icon {
+  color: var(--text-muted);
+}
+
+.iconAccent {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.iconError {
+  color: var(--error);
+}
+
+/* idle / dragging text */
+
+.label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* selected / uploading layout */
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.fileName {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.waveWrap {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* uploading: animated ellipsis */
+
+.analyzing {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.analyzing::after {
+  content: '';
+  animation: ellipsis 1.6s steps(4, end) infinite;
+}
+
+@keyframes ellipsis {
+  0%   { content: '';    }
+  25%  { content: '.';   }
+  50%  { content: '..';  }
+  75%  { content: '...'; }
+}
+
+/* error state */
+
+.errorMsg {
+  font-size: 0.875rem;
+  color: var(--error);
+}
