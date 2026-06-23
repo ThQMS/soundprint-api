@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import numpy as np
@@ -47,6 +46,7 @@ def _make_proc(
 # Tests
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 async def test_generate_returns_fingerprint_and_duration() -> None:
     """Happy path: subprocess succeeds and parsed values are returned."""
     proc = _make_proc()
@@ -75,7 +75,7 @@ async def test_generate_raises_on_timeout() -> None:
     argument to wait_for is equivalent: the exception is inside the try/except
     block and is caught by the except asyncio.TimeoutError clause.
     """
-    with patch("asyncio.create_subprocess_exec", side_effect=asyncio.TimeoutError()):
+    with patch("asyncio.create_subprocess_exec", side_effect=TimeoutError()):
         with pytest.raises(FingerprintGenerationError, match="timed out"):
             await Fingerprinter().generate(_AUDIO)
 
@@ -84,7 +84,9 @@ async def test_fpcalc_available_returns_bool() -> None:
     """check_fpcalc_available reflects whether shutil.which finds the binary."""
     fp = Fingerprinter()
 
-    with patch("app.services.fingerprinter.shutil.which", return_value="/usr/local/bin/fpcalc"):
+    with patch(
+        "app.services.fingerprinter.shutil.which", return_value="/usr/local/bin/fpcalc"
+    ):
         assert await fp.check_fpcalc_available() is True
 
     with patch("app.services.fingerprinter.shutil.which", return_value=None):

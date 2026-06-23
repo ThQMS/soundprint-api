@@ -9,7 +9,11 @@ import numpy as np
 from fastapi import UploadFile
 
 from app.core.config import settings
-from app.core.exceptions import AudioProcessingError, FileTooLargeError, UnsupportedFormatError
+from app.core.exceptions import (
+    AudioProcessingError,
+    FileTooLargeError,
+    UnsupportedFormatError,
+)
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -87,14 +91,16 @@ class AudioProcessor:
                 os.unlink(tmp_path)
 
 
-def get_audio_format_info(audio_array: np.ndarray, sr: int) -> dict:
+def get_audio_format_info(audio_array: np.ndarray, sr: int) -> dict[str, float]:
     rms = float(np.sqrt(np.mean(audio_array**2)))
     peak_amplitude = float(np.max(np.abs(audio_array)))
 
     frame_length = sr // 4  # 250 ms frames
     hop_length = frame_length // 2
     if len(audio_array) >= frame_length:
-        frames = librosa.util.frame(audio_array, frame_length=frame_length, hop_length=hop_length)
+        frames = librosa.util.frame(
+            audio_array, frame_length=frame_length, hop_length=hop_length
+        )
         frame_rms = np.sqrt(np.mean(frames**2, axis=0))
         signal_power = float(np.percentile(frame_rms, 90))
         noise_power = float(np.percentile(frame_rms, 10))

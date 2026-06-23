@@ -52,7 +52,7 @@ class SlidingWindowRateLimiter:
 
     def __init__(
         self,
-        redis_client: aioredis.Redis,  # type: ignore[type-arg]
+        redis_client: aioredis.Redis[bytes],
         requests: int,
         window_seconds: int,
     ) -> None:
@@ -68,14 +68,14 @@ class SlidingWindowRateLimiter:
         now = time.time()
         member = f"{now:.6f}-{next(_member_counter)}"
 
-        result: list[int] = await self._redis.eval(  # type: ignore[attr-defined]
+        result: list[int] = await self._redis.eval(  # type: ignore[no-untyped-call]
             _SLIDING_WINDOW_LUA,
-            1,           # numkeys
-            key,         # KEYS[1]
+            1,  # numkeys
+            key,  # KEYS[1]
             str(self._requests),  # ARGV[1]
-            str(self._window),    # ARGV[2]
-            f"{now:.6f}",         # ARGV[3]
-            member,               # ARGV[4]
+            str(self._window),  # ARGV[2]
+            f"{now:.6f}",  # ARGV[3]
+            member,  # ARGV[4]
         )
 
         allowed = bool(result[0])
@@ -90,5 +90,5 @@ class SlidingWindowRateLimiter:
         """Return how many requests are still available in the current window."""
         now = time.time()
         window_start = now - self._window
-        count: int = await self._redis.zcount(key, window_start, "+inf")  # type: ignore[assignment]
+        count: int = await self._redis.zcount(key, window_start, "+inf")
         return max(0, self._requests - count)

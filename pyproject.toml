@@ -55,7 +55,9 @@ ignore = ["E501", "B008"]
 known-first-party = ["app"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+# Tests: allow `assert`, PascalCase mock variables/args (Mock* of patched
+# classes), and nested `with patch(...)` blocks for readability.
+"tests/*" = ["S101", "N803", "N806", "SIM117"]
 
 [tool.mypy]
 python_version = "3.11"

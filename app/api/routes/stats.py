@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter
 from sqlalchemy import case, func, select
@@ -30,7 +30,7 @@ async def get_stats(
     if cached:
         return StatsResponse.model_validate_json(cached)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     week_start = now - timedelta(days=7)
 
@@ -40,13 +40,30 @@ async def get_stats(
             select(
                 func.count().label("total"),
                 func.sum(
-                    case((IdentificationRequest.status == IdentificationStatus.identified, 1), else_=0)
+                    case(
+                        (
+                            IdentificationRequest.status
+                            == IdentificationStatus.identified,
+                            1,
+                        ),
+                        else_=0,
+                    )
                 ).label("identified"),
                 func.sum(
-                    case((IdentificationRequest.status == IdentificationStatus.not_found, 1), else_=0)
+                    case(
+                        (
+                            IdentificationRequest.status
+                            == IdentificationStatus.not_found,
+                            1,
+                        ),
+                        else_=0,
+                    )
                 ).label("not_found"),
                 func.sum(
-                    case((IdentificationRequest.status == IdentificationStatus.error, 1), else_=0)
+                    case(
+                        (IdentificationRequest.status == IdentificationStatus.error, 1),
+                        else_=0,
+                    )
                 ).label("errors"),
                 func.sum(
                     case((IdentificationRequest.created_at >= today_start, 1), else_=0)
@@ -105,7 +122,9 @@ async def get_stats(
         avg_processing_ms=float(agg.avg_ms) if agg.avg_ms is not None else None,
         avg_confidence=float(agg.avg_conf) if agg.avg_conf is not None else None,
         top_artists=[ArtistCount(artist=r.artist, count=r.cnt) for r in artist_rows],
-        top_tracks=[TrackCount(title=r.title, artist=r.artist, count=r.cnt) for r in track_rows],
+        top_tracks=[
+            TrackCount(title=r.title, artist=r.artist, count=r.cnt) for r in track_rows
+        ],
     )
 
     # ── Cache write ───────────────────────────────────────────────────────────

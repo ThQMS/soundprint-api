@@ -5,12 +5,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from alembic import context
-
-from app.core.config import settings
-
 # Importing the module registers Track and IdentificationRequest with Base.metadata.
 import app.models.db  # noqa: F401
+from alembic import context
+from app.core.config import settings
 from app.models.db import Base
 
 config = context.config
@@ -27,6 +25,7 @@ target_metadata = Base.metadata
 # ---------------------------------------------------------------------------
 # Offline mode — generate SQL without a live connection
 # ---------------------------------------------------------------------------
+
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
@@ -45,6 +44,7 @@ def run_migrations_offline() -> None:
 # ---------------------------------------------------------------------------
 # Online mode — async engine, run migrations in a sync callback
 # ---------------------------------------------------------------------------
+
 
 def do_run_migrations(connection: Connection) -> None:
     context.configure(

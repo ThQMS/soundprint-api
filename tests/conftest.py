@@ -127,7 +127,10 @@ async def async_client(
 # session scope avoids re-encoding on every test.
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _sine_wave(*, sr: int = 44100, duration_s: int = 30, freq_hz: float = 440.0) -> np.ndarray:
+
+def _sine_wave(
+    *, sr: int = 44100, duration_s: int = 30, freq_hz: float = 440.0
+) -> np.ndarray:
     """Mono 440 Hz sine wave normalised to ±0.5, float32."""
     t = np.linspace(0, duration_s, sr * duration_s, endpoint=False)
     return (0.5 * np.sin(2 * np.pi * freq_hz * t)).astype(np.float32)
@@ -162,6 +165,7 @@ def sample_audio_mp3() -> bytes:
 # ─────────────────────────────────────────────────────────────────────────────
 # External-service mock data
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @pytest.fixture
 def mock_acoustid() -> list[AcoustIDResult]:

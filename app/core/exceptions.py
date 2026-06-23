@@ -11,6 +11,7 @@ logger = structlog.get_logger(__name__)
 # Base
 # ---------------------------------------------------------------------------
 
+
 class AppBaseError(Exception):
     """Root for every application-level exception.
 
@@ -28,6 +29,7 @@ class AppBaseError(Exception):
 # ---------------------------------------------------------------------------
 # Audio / fingerprint pipeline
 # ---------------------------------------------------------------------------
+
 
 class AudioProcessingError(AppBaseError):
     """Audio decoding or pre-processing failed (client supplied bad data)."""
@@ -52,6 +54,7 @@ class FingerprintGenerationError(AppBaseError):
 # ---------------------------------------------------------------------------
 # Upstream API errors
 # ---------------------------------------------------------------------------
+
 
 class AcoustIDError(AppBaseError):
     """AcoustID lookup failed.
@@ -80,6 +83,7 @@ class MusicBrainzError(AppBaseError):
 # ---------------------------------------------------------------------------
 # Request validation
 # ---------------------------------------------------------------------------
+
 
 class FileTooLargeError(AppBaseError):
     """Uploaded file exceeds the configured size limit."""
@@ -116,6 +120,7 @@ class RateLimitExceededError(AppBaseError):
 # ---------------------------------------------------------------------------
 # FastAPI integration — single handler for the whole hierarchy
 # ---------------------------------------------------------------------------
+
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppBaseError)

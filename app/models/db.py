@@ -3,9 +3,9 @@ import uuid
 from collections.abc import AsyncGenerator
 from datetime import datetime
 
+from sqlalchemy import UUID as SAUUID
 from sqlalchemy import (
     DateTime,
-    Enum as SAEnum,
     Float,
     ForeignKey,
     Integer,
@@ -13,7 +13,9 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy import UUID as SAUUID
+from sqlalchemy import (
+    Enum as SAEnum,
+)
 from sqlalchemy.ext.asyncio import (
     AsyncAttrs,
     AsyncSession,
@@ -33,7 +35,8 @@ class Base(AsyncAttrs, DeclarativeBase):
 # Enums
 # ---------------------------------------------------------------------------
 
-class IdentificationStatus(str, enum.Enum):
+
+class IdentificationStatus(enum.StrEnum):
     identified = "identified"
     not_found = "not_found"
     error = "error"
@@ -42,6 +45,7 @@ class IdentificationStatus(str, enum.Enum):
 # ---------------------------------------------------------------------------
 # Models
 # ---------------------------------------------------------------------------
+
 
 class Track(Base):
     """Deduplicated track record populated from MusicBrainz."""
@@ -59,7 +63,9 @@ class Track(Base):
     album: Mapped[str | None] = mapped_column(String(512), nullable=True)
     release_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     isrc: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    acoustid_fingerprint_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    acoustid_fingerprint_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -10,7 +10,11 @@ from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFil
 from sqlalchemy import select
 
 from app.api.deps import DbDep, RateLimitDep, RedisDep
-from app.models.db import IdentificationRequest, IdentificationStatus, Track  # noqa: F401 Track used in identify_audio
+from app.models.db import (  # noqa: F401 Track used in identify_audio
+    IdentificationRequest,
+    IdentificationStatus,
+    Track,
+)
 from app.models.schemas import (
     BatchSubmitResponse,
     IdentificationResponse,
@@ -44,6 +48,7 @@ _CELERY_STATE_MAP: dict[str, str] = {
 # POST /api/v1/identify
 # ---------------------------------------------------------------------------
 
+
 @router.post(
     "/identify",
     response_model=IdentificationResponse,
@@ -56,7 +61,7 @@ async def identify_audio(
     audio: UploadFile = File(..., description="Audio file (MP3, WAV, OGG, FLAC, M4A)"),
     db: DbDep = None,  # type: ignore[assignment]
     redis: RedisDep = None,  # type: ignore[assignment]
-    _: RateLimitDep = None,  # type: ignore[assignment]
+    _: RateLimitDep = None,
 ) -> IdentificationResponse:
     request_id = str(uuid.uuid4())
     log = logger.bind(request_id=request_id)
@@ -184,6 +189,7 @@ async def identify_audio(
 # POST /api/v1/identify/batch
 # ---------------------------------------------------------------------------
 
+
 @router.post(
     "/identify/batch",
     response_model=BatchSubmitResponse,
@@ -194,7 +200,7 @@ async def identify_audio(
 async def identify_batch(
     request: Request,
     files: list[UploadFile] = File(..., description="Up to 10 audio files"),
-    _: RateLimitDep = None,  # type: ignore[assignment]
+    _: RateLimitDep = None,
 ) -> BatchSubmitResponse:
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
@@ -228,7 +234,9 @@ async def identify_batch(
             client_ip or "unknown",
         )
         task_ids.append(task.id)
-        log.info("batch_task_enqueued", task_id=task.id, filename=filename, tmp=tmp_path)
+        log.info(
+            "batch_task_enqueued", task_id=task.id, filename=filename, tmp=tmp_path
+        )
 
     log.info("batch_submitted", total=len(task_ids))
 
@@ -238,6 +246,7 @@ async def identify_batch(
 # ---------------------------------------------------------------------------
 # GET /api/v1/identify/batch/{task_id}
 # ---------------------------------------------------------------------------
+
 
 @router.get(
     "/identify/batch/{task_id}",

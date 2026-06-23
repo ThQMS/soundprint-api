@@ -13,6 +13,7 @@ pytestmark = pytest.mark.integration
 # undoes all test data automatically; no explicit cleanup fixture needed.
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 async def _make_track(
     db: AsyncSession,
     *,
@@ -36,7 +37,9 @@ async def _make_request(
     req = IdentificationRequest(
         fingerprint_hash="a" * 64,
         status=status,
-        confidence=confidence if confidence is not None else (0.9 if status == IdentificationStatus.identified else None),
+        confidence=confidence
+        if confidence is not None
+        else (0.9 if status == IdentificationStatus.identified else None),
         track_id=track.id if track else None,
         processing_ms=100,
         file_size_bytes=1024,
@@ -51,6 +54,7 @@ async def _make_request(
 # ─────────────────────────────────────────────────────────────────────────────
 # Tests
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 async def test_history_returns_paginated_results(
     async_client: AsyncClient,
@@ -137,7 +141,9 @@ async def test_stats_returns_correct_counts(
 
     # The top-artists list must include the artist with 3 identifications
     assert any(a["artist"] == "Famous Artist" for a in body["top_artists"])
-    artist_entry = next(a for a in body["top_artists"] if a["artist"] == "Famous Artist")
+    artist_entry = next(
+        a for a in body["top_artists"] if a["artist"] == "Famous Artist"
+    )
     assert artist_entry["count"] == 3
 
     # Top-tracks must include our track

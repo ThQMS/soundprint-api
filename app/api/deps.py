@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import redis.asyncio as aioredis
 from fastapi import Depends, Request
@@ -11,6 +11,13 @@ from app.core.exceptions import RateLimitExceededError
 from app.core.rate_limiter import SlidingWindowRateLimiter
 from app.models.db import get_session
 
+# redis-py's type stubs treat Redis as generic, but the class is not
+# subscriptable at runtime — alias it so `Redis[bytes]` only appears to the
+# type checker while runtime sees the plain class.
+if TYPE_CHECKING:
+    RedisClient = aioredis.Redis[bytes]
+else:
+    RedisClient = aioredis.Redis
 
 # ---------------------------------------------------------------------------
 # Database
@@ -23,7 +30,8 @@ get_db = get_session
 # Redis
 # ---------------------------------------------------------------------------
 
-async def get_redis(request: Request) -> aioredis.Redis:  # type: ignore[type-arg]
+
+async def get_redis(request: Request) -> RedisClient:
     return request.app.state.redis  # type: ignore[no-any-return]
 
 
@@ -31,8 +39,9 @@ async def get_redis(request: Request) -> aioredis.Redis:  # type: ignore[type-ar
 # Rate limiter
 # ---------------------------------------------------------------------------
 
+
 async def get_rate_limiter(
-    redis_client: Annotated[aioredis.Redis, Depends(get_redis)],  # type: ignore[type-arg]
+    redis_client: Annotated[RedisClient, Depends(get_redis)],
 ) -> SlidingWindowRateLimiter:
     return SlidingWindowRateLimiter(
         redis_client,
@@ -60,4 +69,4 @@ RateLimitDep = Annotated[None, Depends(_enforce_rate_limit)]
 # ---------------------------------------------------------------------------
 
 DbDep = Annotated[AsyncSession, Depends(get_db)]
-RedisDep = Annotated[aioredis.Redis, Depends(get_redis)]  # type: ignore[type-arg]
+RedisDep = Annotated[RedisClient, Depends(get_redis)]

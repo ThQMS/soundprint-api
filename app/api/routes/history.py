@@ -53,8 +53,7 @@ async def get_history(
     total: int = (await db.execute(count_base)).scalar_one()
 
     stmt = (
-        base
-        .options(selectinload(IdentificationRequest.track))
+        base.options(selectinload(IdentificationRequest.track))
         .order_by(IdentificationRequest.created_at.desc())
         .offset(offset)
         .limit(page_size)

@@ -5,10 +5,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.db import IdentificationStatus
 
-
 # ---------------------------------------------------------------------------
 # Track
 # ---------------------------------------------------------------------------
+
 
 class TrackResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -27,6 +27,7 @@ class TrackResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Identification
 # ---------------------------------------------------------------------------
+
 
 class IdentificationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -48,6 +49,7 @@ class IdentificationResponse(BaseModel):
 # Paginated history
 # ---------------------------------------------------------------------------
 
+
 class HistoryResponse(BaseModel):
     items: list[IdentificationResponse]
     total: int
@@ -58,6 +60,7 @@ class HistoryResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Aggregate stats
 # ---------------------------------------------------------------------------
+
 
 class ArtistCount(BaseModel):
     artist: str
@@ -88,6 +91,7 @@ class StatsResponse(BaseModel):
 # Batch — synchronous aggregate result (used by stats / history endpoints)
 # ---------------------------------------------------------------------------
 
+
 class BatchResponse(BaseModel):
     results: list[IdentificationResponse]
     total: int
@@ -99,6 +103,7 @@ class BatchResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Batch — async Celery task submission + status polling
 # ---------------------------------------------------------------------------
+
 
 class BatchSubmitResponse(BaseModel):
     task_ids: list[str]
@@ -115,6 +120,7 @@ class TaskStatusResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Health (infrastructure)
 # ---------------------------------------------------------------------------
+
 
 class HealthResponse(BaseModel):
     status: str  # healthy | degraded | unhealthy

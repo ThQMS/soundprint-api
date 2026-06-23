@@ -4,12 +4,14 @@ The task runs entirely synchronously — no asyncio, no async SQLAlchemy — so
 the Celery worker process never needs an event loop.  ``psycopg2`` provides the
 sync DB driver; ``httpx.Client`` provides sync HTTP.
 """
+
 from __future__ import annotations
 
+import contextlib
 import os
 import subprocess
 import time
-import uuid
+from typing import Any
 
 import redis
 import structlog
@@ -28,13 +30,16 @@ logger = structlog.get_logger(__name__)
 # ---------------------------------------------------------------------------
 
 _sync_db_url = settings.database_url.replace("+asyncpg", "+psycopg2")
-_sync_engine = create_engine(_sync_db_url, pool_pre_ping=True, pool_size=5, max_overflow=10)
+_sync_engine = create_engine(
+    _sync_db_url, pool_pre_ping=True, pool_size=5, max_overflow=10
+)
 SyncSession: sessionmaker[Session] = sessionmaker(_sync_engine, expire_on_commit=False)
 
 
 # ---------------------------------------------------------------------------
 # Sync fingerprinting helper
 # ---------------------------------------------------------------------------
+
 
 def _fingerprint_file(file_path: str) -> tuple[str, int]:
     """Run fpcalc against *file_path* and return (fingerprint, duration_seconds)."""
@@ -71,7 +76,8 @@ def _fingerprint_file(file_path: str) -> tuple[str, int]:
 # Task
 # ---------------------------------------------------------------------------
 
-@celery_app.task(
+
+@celery_app.task(  # type: ignore[untyped-decorator]
     bind=True,
     name="app.workers.tasks.identify_audio_task",
     max_retries=3,
@@ -81,7 +87,7 @@ def identify_audio_task(
     file_path: str,
     original_filename: str,
     ip_address: str,
-) -> dict:
+) -> dict[str, Any]:
     """Identify an audio file and persist the result to PostgreSQL.
 
     Args:
@@ -106,7 +112,11 @@ def identify_audio_task(
         # ── 1. Fingerprint ────────────────────────────────────────────────────
         log.info("task_fingerprinting")
         fingerprint, fp_duration = _fingerprint_file(file_path)
-        log.info("task_fingerprint_ready", fp_duration=fp_duration, fp_prefix=fingerprint[:12])
+        log.info(
+            "task_fingerprint_ready",
+            fp_duration=fp_duration,
+            fp_prefix=fingerprint[:12],
+        )
 
         # ── 2. AcoustID lookup ────────────────────────────────────────────────
         with SyncAcoustIDClient() as acoustid:
@@ -118,7 +128,11 @@ def identify_audio_task(
         with SyncSession() as session:
             if results:
                 best = results[0]
-                log.info("task_acoustid_match", recording_id=best.recording_id, score=best.score)
+                log.info(
+                    "task_acoustid_match",
+                    recording_id=best.recording_id,
+                    score=best.score,
+                )
 
                 existing = session.execute(
                     select(Track).where(Track.musicbrainz_id == best.recording_id)
@@ -145,7 +159,9 @@ def identify_audio_task(
             processing_ms = int((time.perf_counter() - t0) * 1000)
             record = IdentificationRequest(
                 fingerprint_hash=fingerprint[:64],
-                status=IdentificationStatus.identified if results else IdentificationStatus.not_found,
+                status=IdentificationStatus.identified
+                if results
+                else IdentificationStatus.not_found,
                 confidence=results[0].score if results else None,
                 track_id=track.id if track else None,
                 processing_ms=processing_ms,
@@ -176,18 +192,18 @@ def identify_audio_task(
                 "album": track.album,
                 "release_year": track.release_year,
                 "isrc": track.isrc,
-            } if track else None,
+            }
+            if track
+            else None,
         }
 
     except Exception as exc:
         log.error("task_failed", error=str(exc), retries=self.request.retries)
         # Exponential backoff: 1 s, 2 s, 4 s
-        raise self.retry(exc=exc, countdown=2 ** self.request.retries)
+        raise self.retry(exc=exc, countdown=2**self.request.retries) from exc
 
     finally:
         redis_client.close()
         # Always clean up the temp file regardless of success or failure
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(file_path)
-        except OSError:
-            pass

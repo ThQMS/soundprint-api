@@ -39,6 +39,7 @@ def _wav_upload(content: bytes = b"RIFF\x00\x00\x00\x00WAVE") -> tuple:
 # Mock-setup helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def _patch_ap(MockAP: MagicMock) -> None:
     MockAP.return_value.validate_and_decode = AsyncMock(
         return_value=(_FAKE_AUDIO, 30.0, 1024)
@@ -51,15 +52,18 @@ def _patch_fp(MockFP: MagicMock) -> None:
 
 def _patch_acoustid(MockAID: MagicMock, results: list[AcoustIDResult]) -> None:
     # AcoustIDClient is used as "async with AcoustIDClient() as ac: ...".
-    # AsyncMock.__aenter__ returns self by default, so ac.lookup is reachable.
+    # AsyncMock.__aenter__ returns a fresh mock by default, so point it back at
+    # the configured instance so ac.lookup returns the seeded results.
     inst = AsyncMock()
     inst.lookup = AsyncMock(return_value=results)
+    inst.__aenter__.return_value = inst
     MockAID.return_value = inst
 
 
 def _patch_mb(MockMB: MagicMock, data: TrackMetadata | None) -> None:
     inst = AsyncMock()
     inst.get_recording = AsyncMock(return_value=data)
+    inst.__aenter__.return_value = inst
     MockMB.return_value = inst
 
 
@@ -67,6 +71,7 @@ def _patch_mb(MockMB: MagicMock, data: TrackMetadata | None) -> None:
 # DB cleanup — the identify route commits records; wipe before each test so
 # assertions like "exactly 1 row" are reliable across arbitrary test orderings.
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 @pytest_asyncio.fixture(autouse=True)
 async def _reset_db(db_session: AsyncSession) -> None:  # type: ignore[return]
@@ -79,6 +84,7 @@ async def _reset_db(db_session: AsyncSession) -> None:  # type: ignore[return]
 # ─────────────────────────────────────────────────────────────────────────────
 # Tests
 # ─────────────────────────────────────────────────────────────────────────────
+
 
 async def test_identify_returns_track_on_success(
     async_client: AsyncClient,

@@ -67,9 +67,12 @@ class Fingerprinter:
                 asyncio.create_subprocess_exec(
                     "fpcalc",
                     "-raw",
-                    "-length", "120",
-                    "-rate", "44100",
-                    "-channels", "1",
+                    "-length",
+                    "120",
+                    "-rate",
+                    "44100",
+                    "-channels",
+                    "1",
                     "-stdin",
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,
@@ -81,7 +84,7 @@ class Fingerprinter:
                 proc.communicate(input=pcm_bytes),
                 timeout=_FPCALC_TIMEOUT,
             )
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise FingerprintGenerationError("fpcalc timed out after 30 s") from exc
         except FileNotFoundError as exc:
             raise FingerprintGenerationError("fpcalc binary not found in PATH") from exc
@@ -99,7 +102,9 @@ class Fingerprinter:
         except FingerprintGenerationError:
             raise
         except Exception as exc:
-            raise FingerprintGenerationError(f"failed to parse fpcalc output: {exc}") from exc
+            raise FingerprintGenerationError(
+                f"failed to parse fpcalc output: {exc}"
+            ) from exc
 
         _cache_put(md5_hex, result)
         logger.debug("fingerprint_generated", md5=md5_hex, duration=result[1])

@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
 
 from app.api.routes import health, history, identify, stats
@@ -45,11 +45,14 @@ def _error_code(exc: Exception) -> str:
 # Custom middlewares
 # ---------------------------------------------------------------------------
 
+
 class RequestIDMiddleware(BaseHTTPMiddleware):
     """Generates a UUID per request, binds it to the structlog context, and
     echoes it in the X-Request-Id response header."""
 
-    async def dispatch(self, request: Request, call_next) -> Response:  # type: ignore[override]
+    async def dispatch(
+        self, request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         request_id = str(uuid.uuid4())
         structlog.contextvars.bind_contextvars(request_id=request_id)
         try:
@@ -64,7 +67,9 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Logs every HTTP request with method, path, status code, and wall-clock
     duration in milliseconds."""
 
-    async def dispatch(self, request: Request, call_next) -> Response:  # type: ignore[override]
+    async def dispatch(
+        self, request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         t0 = time.perf_counter()
         response: Response = await call_next(request)
         logger.info(
@@ -80,6 +85,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 # ---------------------------------------------------------------------------
 # Lifespan
 # ---------------------------------------------------------------------------
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
@@ -123,7 +129,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # ---------------------------------------------------------------------------
 
 app = FastAPI(
-    title="Music Fingerprint API",
+    title="soundprint",
     description=(
         "Identify songs from audio files using AcoustID fingerprinting "
         "and MusicBrainz metadata enrichment.\n\n"
@@ -135,8 +141,8 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url="/openapi.json",
     contact={
-        "name": "Music Fingerprint API",
-        "url": "https://github.com/your-org/music-fingerprint-api",
+        "name": "soundprint",
+        "url": "https://github.com/ThQMS/soundprint-api",
     },
     license_info={"name": "MIT"},
 )
@@ -146,6 +152,7 @@ app = FastAPI(
 # Exception handlers
 # (registered before middlewares so they apply to the innermost layer)
 # ---------------------------------------------------------------------------
+
 
 @app.exception_handler(AppBaseError)
 async def app_error_handler(request: Request, exc: AppBaseError) -> JSONResponse:
@@ -213,10 +220,10 @@ async def generic_error_handler(request: Request, exc: Exception) -> JSONRespons
 # Desired request flow: CORS → RequestID → Logging → GZip → route handler
 # ---------------------------------------------------------------------------
 
-app.add_middleware(GZipMiddleware, minimum_size=1024)   # innermost
+app.add_middleware(GZipMiddleware, minimum_size=1024)  # innermost
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(RequestIDMiddleware)
-app.add_middleware(                                     # outermost
+app.add_middleware(  # outermost
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
@@ -236,10 +243,10 @@ Instrumentator().instrument(app).expose(app, include_in_schema=False)
 # Routers
 # ---------------------------------------------------------------------------
 
-app.include_router(health.router)                             # /health (no v1 prefix)
+app.include_router(health.router)  # /health (no v1 prefix)
 app.include_router(identify.router, prefix="/api/v1")
-app.include_router(history.router,  prefix="/api/v1")
-app.include_router(stats.router,    prefix="/api/v1")
+app.include_router(history.router, prefix="/api/v1")
+app.include_router(stats.router, prefix="/api/v1")
 
 
 # ---------------------------------------------------------------------------

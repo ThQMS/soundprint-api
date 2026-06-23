@@ -1,7 +1,14 @@
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from app.core.config import settings
 from app.core.exceptions import AcoustIDError
@@ -63,12 +70,14 @@ class SyncAcoustIDClient:
         except AcoustIDError:
             raise
         except httpx.RequestError as exc:
-            raise AcoustIDError(f"AcoustID connection error after retries: {exc}") from exc
+            raise AcoustIDError(
+                f"AcoustID connection error after retries: {exc}"
+            ) from exc
 
         if body.get("status") != "ok":
             raise AcoustIDError(f"AcoustID returned status {body.get('status')!r}")
 
-        raw: list[dict[str, object]] = body.get("results", [])  # type: ignore[assignment]
+        raw: list[dict[str, Any]] = body.get("results", [])  # type: ignore[assignment]
         sorted_raw = sorted(raw, key=lambda r: float(r.get("score", 0.0)), reverse=True)
 
         results: list[AcoustIDResult] = []
@@ -77,18 +86,20 @@ class SyncAcoustIDClient:
             if score < _SCORE_THRESHOLD:
                 break
 
-            recordings: list[dict[str, object]] = item.get("recordings", [])  # type: ignore[assignment]
+            recordings: list[dict[str, Any]] = item.get("recordings", [])
             if not recordings:
                 continue
 
             rec = recordings[0]
-            artists: list[dict[str, object]] = rec.get("artists", [])  # type: ignore[assignment]
+            artists: list[dict[str, Any]] = rec.get("artists", [])
             results.append(
                 AcoustIDResult(
                     score=score,
                     recording_id=str(rec.get("id", "")),
                     title=str(rec.get("title", "Unknown")),
-                    artist_name=str(artists[0].get("name", "Unknown")) if artists else "Unknown",
+                    artist_name=str(artists[0].get("name", "Unknown"))
+                    if artists
+                    else "Unknown",
                 )
             )
 

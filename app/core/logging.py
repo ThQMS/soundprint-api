@@ -1,6 +1,6 @@
 import logging
 import sys
-from typing import Any
+from typing import Any, cast
 
 import structlog
 from structlog.types import EventDict, Processor
@@ -8,7 +8,9 @@ from structlog.types import EventDict, Processor
 from app.core.config import settings
 
 
-def _add_service_context(_logger: Any, _method: str, event_dict: EventDict) -> EventDict:
+def _add_service_context(
+    _logger: Any, _method: str, event_dict: EventDict
+) -> EventDict:
     event_dict["service"] = "music-fingerprint-api"
     event_dict["version"] = settings.app_version
     event_dict["environment"] = "development" if settings.debug else "production"
@@ -50,4 +52,4 @@ def setup_logging() -> None:
 
 
 def get_logger(name: str) -> structlog.BoundLogger:
-    return structlog.get_logger(name)
+    return cast(structlog.BoundLogger, structlog.get_logger(name))

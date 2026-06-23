@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import contextlib
 import json
 from dataclasses import asdict
+from typing import Any
 
 import httpx
 import redis
@@ -56,7 +58,11 @@ class SyncMusicBrainzClient:
         try:
             response = self._http.get(url, params=params)
         except httpx.RequestError as exc:
-            logger.warning("musicbrainz_network_error_sync", recording_id=recording_id, error=str(exc))
+            logger.warning(
+                "musicbrainz_network_error_sync",
+                recording_id=recording_id,
+                error=str(exc),
+            )
             return None
 
         if response.status_code == 404:
@@ -70,23 +76,21 @@ class SyncMusicBrainzClient:
             )
             return None
 
-        data: dict = response.json()
+        data: dict[str, Any] = response.json()
         title: str = data.get("title", "Unknown")
 
-        artist_credit: list[dict] = data.get("artist-credit", [])
+        artist_credit: list[dict[str, Any]] = data.get("artist-credit", [])
         artist = artist_credit[0].get("name", "Unknown") if artist_credit else "Unknown"
 
         album: str | None = None
         release_year: int | None = None
-        releases: list[dict] = data.get("releases", [])
+        releases: list[dict[str, Any]] = data.get("releases", [])
         if releases:
             album = releases[0].get("title")
             date: str = releases[0].get("date", "")
             if len(date) >= 4:
-                try:
+                with contextlib.suppress(ValueError):
                     release_year = int(date[:4])
-                except ValueError:
-                    pass
 
         isrcs: list[str] = data.get("isrcs", [])
         isrc = isrcs[0] if isrcs else None
@@ -102,7 +106,16 @@ class SyncMusicBrainzClient:
         try:
             self._redis.set(key, json.dumps(asdict(track)), ex=_CACHE_TTL)
         except Exception as exc:
-            logger.warning("musicbrainz_cache_write_error_sync", recording_id=recording_id, error=str(exc))
+            logger.warning(
+                "musicbrainz_cache_write_error_sync",
+                recording_id=recording_id,
+                error=str(exc),
+            )
 
-        logger.info("musicbrainz_fetched_sync", recording_id=recording_id, title=title, artist=artist)
+        logger.info(
+            "musicbrainz_fetched_sync",
+            recording_id=recording_id,
+            title=title,
+            artist=artist,
+        )
         return track
