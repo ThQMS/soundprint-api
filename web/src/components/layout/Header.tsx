@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Music2, Github } from 'lucide-react'
+import { Music2, GitBranch } from 'lucide-react'
 import styles from './Header.module.css'
 import { Badge } from '../ui/Badge'
 import { APP_NAME, APP_VERSION, GITHUB_URL } from '../../lib/constants'
@@ -31,7 +31,7 @@ export function Header() {
           className={styles.github}
           aria-label="GitHub"
         >
-          <Github size={18} />
+          <GitBranch size={18} />
         </a>
       </div>
     </header>

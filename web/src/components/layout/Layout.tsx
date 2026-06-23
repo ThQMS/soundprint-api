@@ -13,7 +13,7 @@ export function Layout() {
 
   useEffect(() => {
     api.health()
-      .then((d: any) => setApiStatus(d?.status ?? 'healthy'))
+      .then((d) => setApiStatus(d?.status ?? 'healthy'))
       .catch(() => setApiStatus('unhealthy'))
   }, [])
 

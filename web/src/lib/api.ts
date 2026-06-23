@@ -2,14 +2,18 @@ import type {
   IdentificationResponse,
   HistoryResponse,
   StatsResponse,
+  HealthResponse,
 } from '../types/api.types'
 
 export class APIError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-    public retryAfter?: number,
-  ) { super(message) }
+  status: number
+  retryAfter?: number
+
+  constructor(status: number, message: string, retryAfter?: number) {
+    super(message)
+    this.status = status
+    this.retryAfter = retryAfter
+  }
 }
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
@@ -35,5 +39,5 @@ export const api = {
   history: (p: Record<string, string>) =>
     request<HistoryResponse>('/api/v1/history?' + new URLSearchParams(p)),
   stats: () => request<StatsResponse>('/api/v1/stats'),
-  health: () => request('/health'),
+  health: () => request<HealthResponse>('/health'),
 }

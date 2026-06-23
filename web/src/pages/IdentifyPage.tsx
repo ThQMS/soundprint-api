@@ -35,6 +35,8 @@ export function IdentifyPage() {
   }, [])
 
   useEffect(() => {
+    // Sync the countdown to the rate-limit value, then tick it down each second.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (rateLimitSeconds <= 0) { setCountdown(0); return }
     setCountdown(rateLimitSeconds)
     const id = setInterval(() => {

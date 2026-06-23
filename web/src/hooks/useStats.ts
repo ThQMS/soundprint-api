@@ -22,6 +22,8 @@ export function useStats() {
   }, [])
 
   useEffect(() => {
+    // Fetch on mount, then poll on an interval — a deliberate side effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refetch()
     const id = setInterval(refetch, INTERVAL_MS)
     return () => clearInterval(id)

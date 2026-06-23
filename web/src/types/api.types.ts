@@ -34,6 +34,12 @@ export interface HistoryResponse {
   total_pages: number
 }
 
+export interface HealthResponse {
+  status: 'healthy' | 'degraded' | 'unhealthy'
+  checks: Record<string, boolean>
+  version: string
+}
+
 export interface StatsResponse {
   total_identifications: number
   identified_today: number

@@ -32,9 +32,14 @@ export function useHistory(pageSize = DEFAULT_PAGE_SIZE) {
   const setFilters = useCallback((f: Partial<HistoryFilters>) => {
     setSearchParams(prev => {
       const next = new URLSearchParams(prev)
-      if (f.status   !== undefined) f.status   ? next.set('status',    f.status)   : next.delete('status')
-      if (f.dateFrom !== undefined) f.dateFrom ? next.set('date_from', f.dateFrom) : next.delete('date_from')
-      if (f.dateTo   !== undefined) f.dateTo   ? next.set('date_to',   f.dateTo)   : next.delete('date_to')
+      const apply = (key: string, value: string | undefined) => {
+        if (value === undefined) return
+        if (value) next.set(key, value)
+        else next.delete(key)
+      }
+      apply('status', f.status)
+      apply('date_from', f.dateFrom)
+      apply('date_to', f.dateTo)
       next.set('page', '1')
       return next
     })

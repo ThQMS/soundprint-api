@@ -8,6 +8,9 @@ export function useWebAudio(file: File | null) {
 
   useEffect(() => {
     if (!file) {
+      // Intentional sync reset when the file is cleared; decoded waveform is
+      // otherwise produced asynchronously below.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWaveform([])
       setDuration(0)
       return

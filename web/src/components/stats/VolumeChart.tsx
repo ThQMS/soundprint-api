@@ -2,7 +2,6 @@ import {
   AreaChart, Area, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid,
 } from 'recharts'
-import type { TooltipProps } from 'recharts'
 import styles from './VolumeChart.module.css'
 
 interface DayPoint {
@@ -20,10 +19,21 @@ function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
-function CustomTooltip({ active, payload, label }: TooltipProps<number, string>) {
+interface TooltipEntry {
+  dataKey?: string | number
+  value?: number
+}
+
+interface CustomTooltipProps {
+  active?: boolean
+  payload?: TooltipEntry[]
+  label?: string | number
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
-  const total      = (payload.find(p => p.dataKey === 'count')?.value      ?? 0) as number
-  const identified = (payload.find(p => p.dataKey === 'identified')?.value ?? 0) as number
+  const total      = payload.find(p => p.dataKey === 'count')?.value      ?? 0
+  const identified = payload.find(p => p.dataKey === 'identified')?.value ?? 0
   const pct = total > 0 ? Math.round((identified / total) * 100) : 0
   return (
     <div className={styles.tooltip}>
@@ -44,7 +54,6 @@ export function VolumeChart({ data, title }: Props) {
 
   const accent     = cssVar('--accent')
   const textMuted  = cssVar('--text-muted')
-  const bgCard     = cssVar('--bg-card')
   const borderColor = cssVar('--border')
 
   return (
