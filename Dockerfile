@@ -3,7 +3,7 @@
 # ── Stage 1: builder ─────────────────────────────────────────────────────────
 # Compiles C extensions and builds the wheel; nothing from this stage leaks
 # into the final image except the virtualenv directory.
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gcc \
@@ -42,7 +42,7 @@ RUN pip install --no-cache-dir .
 
 # ── Stage 2: runtime ─────────────────────────────────────────────────────────
 # Lean production image: no compilers, no build headers.
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # libchromaprint-tools → fpcalc binary (audio fingerprinting)
 # ffmpeg              → librosa audio decoding backend
