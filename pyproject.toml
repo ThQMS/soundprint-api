@@ -3,11 +3,21 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "music-fingerprint-api"
-version = "0.1.0"
+name = "soundprint"
+version = "1.0.0"
 description = "Audio fingerprinting and song identification REST API using AcoustID and MusicBrainz"
 readme = "README.md"
 requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ThQMS", email = "thqms@jeitofrio.com.br" }]
+keywords = ["audio", "fingerprinting", "acoustid", "musicbrainz", "chromaprint", "fastapi"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+]
+
 dependencies = [
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
@@ -39,6 +49,12 @@ dev = [
     "aiosqlite>=0.20",
     "types-redis",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ThQMS/soundprint-api"
+Repository = "https://github.com/ThQMS/soundprint-api"
+Issues = "https://github.com/ThQMS/soundprint-api/issues"
+Changelog = "https://github.com/ThQMS/soundprint-api/blob/master/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
